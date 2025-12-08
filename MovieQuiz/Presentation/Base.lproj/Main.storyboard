@@ -118,17 +118,23 @@
                                     <constraint firstItem="aBj-T6-ug4" firstAttribute="centerX" secondItem="WdD-5A-F8I" secondAttribute="centerX" id="vDl-kp-TJv"/>
                                 </constraints>
                             </stackView>
+                            <activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="VD4-xb-Pxb">
+                                <rect key="frame" x="197" y="438" width="20" height="20"/>
+                            </activityIndicatorView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
                         <color key="backgroundColor" name="YP Background"/>
                         <constraints>
                             <constraint firstItem="WdD-5A-F8I" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="10" id="5ic-Ij-nKj"/>
+                            <constraint firstItem="VD4-xb-Pxb" firstAttribute="centerY" secondItem="8bC-Xf-vdC" secondAttribute="centerY" id="QvG-G4-jR3"/>
                             <constraint firstItem="WdD-5A-F8I" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="20" id="RZx-Ue-eXR"/>
                             <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="WdD-5A-F8I" secondAttribute="trailing" constant="20" id="WG7-7A-43a"/>
                             <constraint firstItem="6Tk-OE-BBY" firstAttribute="bottom" secondItem="WdD-5A-F8I" secondAttribute="bottom" id="Ywo-zf-O1B"/>
+                            <constraint firstItem="VD4-xb-Pxb" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="o1n-gn-oKC"/>
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="activityIndicator" destination="VD4-xb-Pxb" id="IIX-lj-zXA"/>
                         <outlet property="counterLabel" destination="ugB-xL-OxT" id="qbr-dW-dtr"/>
                         <outlet property="imageView" destination="MCq-ue-ngM" id="JCD-0R-vAU"/>
                         <outlet property="noButton" destination="itQ-kb-0Uj" id="d89-5Q-AaC"/>
