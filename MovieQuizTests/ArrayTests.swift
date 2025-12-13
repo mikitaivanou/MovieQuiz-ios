@@ -25,7 +25,6 @@ class ArrayTests: XCTestCase {
         //When
         let value = array[safe: 20]
         //Then
-        XCTAssertNotNil(value)
-        XCTAssertEqual(value, 3)
+        XCTAssertNil(value)
     }
 }

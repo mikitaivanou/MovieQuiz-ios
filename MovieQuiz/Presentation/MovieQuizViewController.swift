@@ -68,8 +68,8 @@ final class MovieQuizViewController: UIViewController, MovieQuizViewControllerPr
     }
     
     func highlightImageBorder(isCorrectAnswer: Bool) {
-        yesButton.isEnabled = false
-        noButton.isEnabled = false
+//        yesButton.isEnabled = false
+//        noButton.isEnabled = false
         imageView.layer.cornerRadius = 20
         imageView.layer.borderWidth = 8
         imageView.layer.masksToBounds = true
