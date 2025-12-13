@@ -1,8 +1,8 @@
 import UIKit
 
-final class MovieQuizViewController: UIViewController {
+final class MovieQuizViewController: UIViewController, MovieQuizViewControllerProtocol {
     // MARK: - Lifecycle
- 
+    
     private var presenter: MovieQuizPresenter!
     
     override func viewDidLoad() {
@@ -10,15 +10,14 @@ final class MovieQuizViewController: UIViewController {
         
         imageView.layer.cornerRadius = 20
         
-        statisticService = StatisticService()
         
-     
-       
         
-
+        
+        
+        
+        
         presenter = MovieQuizPresenter(viewController: self)
     }
-  
     
     
     
@@ -26,13 +25,13 @@ final class MovieQuizViewController: UIViewController {
     
     
     
-   
-//    private var questionFactory: QuestionFactoryProtocol?
-    private var currentQuestion: QuizQuestion?
+    
+    
+    //    private var questionFactory: QuestionFactoryProtocol?
+    
     private var alertPresenter = AlertPresenter()
-    private var statisticService: StatisticServiceProtocol = StatisticService()
-
-//    private var correctAnswers = 0
+    
+    //    private var correctAnswers = 0
     
     @IBOutlet private var noButton: UIButton!
     @IBOutlet private var yesButton: UIButton!
@@ -43,46 +42,39 @@ final class MovieQuizViewController: UIViewController {
     
     
     
-
-    
-    private func setupLayout() {
-        imageView.layer.cornerRadius = 20
-    }
-    
    
     
     
     
     
-     func showLoadingIndicator() {
+    func showLoadingIndicator() {
         activityIndicator.isHidden = false
         activityIndicator.startAnimating()
     }
     
     func hideLoadingIndicator() {
-           activityIndicator.isHidden = true
-       }
+        activityIndicator.isHidden = true
+    }
     
-     func showNetworkError(message: String) {
+    func showNetworkError(message: String) {
         activityIndicator.isHidden = true
         let model = AlertModel(title: "Ошибка",
                                message: message,
                                buttonText: "Попробовать еще раз") { [weak self] in
             guard let self = self else { return }
             
-                        self.presenter.restartGame()
-          
+            self.presenter.restartGame()
+            
             
         }
         
         alertPresenter.show(in: self, model: model)
     }
     
-     func showAlert(quiz result: QuizResultsViewModel) {
+    func showAlert(quiz result: QuizResultsViewModel) {
         
-         statisticService.store(correct: presenter.correctAnswers, total: presenter.questionsAmount, date: Date())
-         let text = "Ваш результат: \(presenter.correctAnswers)/10 \nКоличество сыгранных квизов: \(statisticService.gamesCount) \nРекорд: \(statisticService.bestGame.correct)/\(statisticService.bestGame.total) (\(statisticService.bestGame.date.dateTimeString)) \nСредняя точность: \(String(format: "%.2f", statisticService.totalAccuracy))%"
-         let message = text
+        
+        let message = presenter.makeResultsMessage()
         
         
         
@@ -94,10 +86,10 @@ final class MovieQuizViewController: UIViewController {
             buttonText: result.buttonText
         ) { [weak self] in
             guard let self = self else { return }
-
+            
             self.presenter.restartGame()
-         
-          
+            
+            
         }
         
         alertPresenter.show(in: self, model: model)
@@ -108,8 +100,8 @@ final class MovieQuizViewController: UIViewController {
     
     
     
-
-     func show(quiz step: QuizStepViewModel) {
+    
+    func show(quiz step: QuizStepViewModel) {
         imageView.image = step.image
         textLabel.text = step.question
         counterLabel.text = step.questionNumber
@@ -118,39 +110,37 @@ final class MovieQuizViewController: UIViewController {
     }
     
     @IBAction private func noButtonClicked(_ sender: UIButton) {
-
-                    presenter.noButtonClicked()
-         }
+        
+        presenter.noButtonClicked()
+    }
     
     @IBAction private func yesButtonClicked(_ sender: UIButton) {
-
-               presenter.yesButtonClicked()
+        
+        presenter.yesButtonClicked()
     }
-
     
     
-
-     func showAnswerResult(isCorrect: Bool) {
-         presenter.didAnswer(isCorrect)
-         
-         yesButton.isEnabled = false
+    
+    
+    
+    func highlightImageBorder(isCorrectAnswer: Bool) {
+        yesButton.isEnabled = false
         noButton.isEnabled = false
         imageView.layer.cornerRadius = 20
         imageView.layer.borderWidth = 8
         imageView.layer.masksToBounds = true
-        imageView.layer.borderColor = isCorrect ? UIColor.ypGreen.cgColor : UIColor.ypRed.cgColor
-        
-        
-        
-        
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard let self = self else { return }
-            self.yesButton.isEnabled = true
-            self.noButton.isEnabled = true
-            self.presenter.showNextQuestionOrResults()
-        }
+        imageView.layer.borderColor = isCorrectAnswer ? UIColor.ypGreen.cgColor : UIColor.ypRed.cgColor
     }
+    
+    func unlockButton() {
+        self.yesButton.isEnabled = true
+        self.noButton.isEnabled = true
+    }
+    
+    
+    
+    
+    
     
     
     
