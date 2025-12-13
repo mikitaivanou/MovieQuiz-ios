@@ -13,7 +13,8 @@ final class MovieQuizPresenter {
     weak var viewController: MovieQuizViewController?
     let questionsAmount: Int = 10
     private var currentQuestionIndex: Int = 0
-    
+    var correctAnswers = 0
+    var questionFactory: QuestionFactoryProtocol?
     func convert(model: QuizQuestion) -> QuizStepViewModel {
          QuizStepViewModel(
              image: UIImage(data: model.image) ?? UIImage(),
@@ -63,4 +64,22 @@ final class MovieQuizPresenter {
                 self?.viewController?.show(quiz: viewModel)
             }
         }
+    
+     func showNextQuestionOrResults() {
+
+        if self.isLastQuestion() {
+            
+           
+            let text = "Вы ответили на \(correctAnswers) из 10, попробуйте еще раз!"
+            let viewModel = QuizResultsViewModel(
+                title: "Этот раунд окончен!",
+                text: text,
+                buttonText: "Сыграть ещё раз")
+            viewController?.showAlert(quiz: viewModel)
+        } else {
+
+            self.switchToNextQuestion()
+            questionFactory?.requestNextQuestion()
+        }
+    }
 }

@@ -14,31 +14,19 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         showLoadingIndicator()
         questionFactory?.loadData()
         
-//        10. добавляем не знаю для чего
+
         presenter.viewController = self
     }
     // MARK: - QuestionFactoryDelegate
     
     func didReceiveNextQuestion(_ question: QuizQuestion?) {
-//   14. оставляе ссылка на метод презентера после переноса
-//        
-//        guard let question = question else {
-//            return
-//        }
-//        
-//        currentQuestion = question
-////            3. после удаления convert присваиваем этот метод из поля презентера
-//        let viewModel = presenter.convert(model: question)
-//        
-//        DispatchQueue.main.async { [weak self] in
-//            self?.show(quiz: viewModel)
-//        }
+
         presenter.didReceiveNextQuestion(question: question)
            
     }
-    //1.добавляем поле презентер
+    
     private let presenter = MovieQuizPresenter()
-    //
+    
     
     
    
@@ -46,10 +34,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     private var currentQuestion: QuizQuestion?
     private var alertPresenter = AlertPresenter()
     private var statisticService: StatisticServiceProtocol = StatisticService()
-// 4. удаляем поля после написания методов  презентере 
-    
-    //    private let questionsAmount: Int = 10
-//    private var currentQuestionIndex = 0
+
     private var correctAnswers = 0
     
     @IBOutlet private var noButton: UIButton!
@@ -90,7 +75,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
                                message: message,
                                buttonText: "Попробовать еще раз") { [weak self] in
             guard let self = self else { return }
-            //           7. меняем обнудение счетчика на функцию из презентера
+            
                         self.presenter.resetQuestionIndex()
             self.correctAnswers = 0
             self.questionFactory?.requestNextQuestion()
@@ -99,10 +84,11 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         alertPresenter.show(in: self, model: model)
     }
     
-    private func showAlert(quiz result: QuizResultsViewModel) {
-        let message = result.text
-            
+     func showAlert(quiz result: QuizResultsViewModel) {
         
+         statisticService.store(correct: correctAnswers, total: presenter.questionsAmount, date: Date())
+         let text = "Ваш результат: \(correctAnswers)/10 \nКоличество сыгранных квизов: \(statisticService.gamesCount) \nРекорд: \(statisticService.bestGame.correct)/\(statisticService.bestGame.total) (\(statisticService.bestGame.date.dateTimeString)) \nСредняя точность: \(String(format: "%.2f", statisticService.totalAccuracy))%"
+         let message = text
         
         
         
@@ -130,16 +116,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     
     
     
-//    2. удаляем метод после переноса в презентер
-//    private func convert(model: QuizQuestion) -> QuizStepViewModel {
-//        let questionStep = QuizStepViewModel (
-//            image: UIImage(data: model.image) ?? UIImage(),
-//            question: model.text,
-//            questionNumber: "\(currentQuestionIndex + 1)/\(questionsAmount)")
-//        
-//        return questionStep
-//    }
-//    13. удаляем приват, потому что дид рисив некст ? перенесли в презентер
+
      func show(quiz step: QuizStepViewModel) {
         imageView.image = step.image
         textLabel.text = step.question
@@ -149,51 +126,18 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     }
     
     @IBAction private func noButtonClicked(_ sender: UIButton) {
-//        12. меняем текстовку, потому что перенесли метод в презентера
-//        guard let currentQuestion = currentQuestion else {
-//            return
-//        }
-//
-//        let givenAnswer = false
-//
-//        showAnswerResult(isCorrect: givenAnswer == currentQuestion.correctAnswer)
-        //       16. удаляем ссылку на curQues, потому что все перенесли в презентер
-//        presenter.currentQuestion = currentQuestion
+
                     presenter.noButtonClicked()
          }
     
     @IBAction private func yesButtonClicked(_ sender: UIButton) {
-//        11. меняем текстовку, потому что перенесли метод в презентера
-        //        guard let currentQuestion = currentQuestion else {
-        //            return
-        //        }
-        //
-        //        let givenAnswer = true
-        //
-        //        showAnswerResult(isCorrect: givenAnswer == currentQuestion.correctAnswer)
-//       15. удаляем ссылку на curQues, потому что все перенесли в презентер
-//        presenter.currentQuestion = currentQuestion
+
                presenter.yesButtonClicked()
     }
-//    5. добавляем презентер к переменным, которые перенесены в презентер 
-    private func showNextQuestionOrResults() {
-//        7. меняем сравнение на функцию из презентера
-        if presenter.isLastQuestion() {
-            statisticService.store(correct: correctAnswers, total: presenter.questionsAmount, date: Date())
-            let text = "Ваш результат: \(correctAnswers)/10 \nКоличество сыгранных квизов: \(statisticService.gamesCount) \nРекорд: \(statisticService.bestGame.correct)/\(statisticService.bestGame.total) (\(statisticService.bestGame.date.dateTimeString)) \nСредняя точность: \(String(format: "%.2f", statisticService.totalAccuracy))%"
-            let viewModel = QuizResultsViewModel(
-                title: "Этот раунд окончен!",
-                text: text,
-                buttonText: "Сыграть ещё раз")
-            showAlert(quiz: viewModel)
-        } else {
-//            8. меняем увеличение счетчика на функцию из презентера 
-            presenter.switchToNextQuestion()
-            questionFactory?.requestNextQuestion()
-        }
-    }
+
     
-//    9. убираем приват, чтобы мог пользоваться презентер 
+    
+
      func showAnswerResult(isCorrect: Bool) {
         yesButton.isEnabled = false
         noButton.isEnabled = false
@@ -212,7 +156,9 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
             guard let self = self else { return }
             self.yesButton.isEnabled = true
             self.noButton.isEnabled = true
-            self.showNextQuestionOrResults()
+            self.presenter.correctAnswers = self.correctAnswers
+            self.presenter.questionFactory = self.questionFactory
+            self.presenter.showNextQuestionOrResults()
         }
     }
     
