@@ -35,7 +35,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     private var alertPresenter = AlertPresenter()
     private var statisticService: StatisticServiceProtocol = StatisticService()
 
-    private var correctAnswers = 0
+//    private var correctAnswers = 0
     
     @IBOutlet private var noButton: UIButton!
     @IBOutlet private var yesButton: UIButton!
@@ -76,8 +76,8 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
                                buttonText: "Попробовать еще раз") { [weak self] in
             guard let self = self else { return }
             
-                        self.presenter.resetQuestionIndex()
-            self.correctAnswers = 0
+                        self.presenter.restartGame()
+          
             self.questionFactory?.requestNextQuestion()
         }
         
@@ -86,8 +86,8 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     
      func showAlert(quiz result: QuizResultsViewModel) {
         
-         statisticService.store(correct: correctAnswers, total: presenter.questionsAmount, date: Date())
-         let text = "Ваш результат: \(correctAnswers)/10 \nКоличество сыгранных квизов: \(statisticService.gamesCount) \nРекорд: \(statisticService.bestGame.correct)/\(statisticService.bestGame.total) (\(statisticService.bestGame.date.dateTimeString)) \nСредняя точность: \(String(format: "%.2f", statisticService.totalAccuracy))%"
+         statisticService.store(correct: presenter.correctAnswers, total: presenter.questionsAmount, date: Date())
+         let text = "Ваш результат: \(presenter.correctAnswers)/10 \nКоличество сыгранных квизов: \(statisticService.gamesCount) \nРекорд: \(statisticService.bestGame.correct)/\(statisticService.bestGame.total) (\(statisticService.bestGame.date.dateTimeString)) \nСредняя точность: \(String(format: "%.2f", statisticService.totalAccuracy))%"
          let message = text
         
         
@@ -103,8 +103,8 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         ) { [weak self] in
             guard let self = self else { return }
 //           6. меняем обнудение счетчика на функцию из презентера
-            self.presenter.resetQuestionIndex()
-            self.correctAnswers = 0
+            self.presenter.restartGame()
+         
             self.questionFactory?.requestNextQuestion()
         }
         
@@ -139,15 +139,15 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     
 
      func showAnswerResult(isCorrect: Bool) {
-        yesButton.isEnabled = false
+         presenter.didAnswer(isCorrect)
+         
+         yesButton.isEnabled = false
         noButton.isEnabled = false
         imageView.layer.cornerRadius = 20
         imageView.layer.borderWidth = 8
         imageView.layer.masksToBounds = true
         imageView.layer.borderColor = isCorrect ? UIColor.ypGreen.cgColor : UIColor.ypRed.cgColor
-        if isCorrect {
-            correctAnswers += 1
-        }
+        
         
         
         
@@ -156,7 +156,6 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
             guard let self = self else { return }
             self.yesButton.isEnabled = true
             self.noButton.isEnabled = true
-            self.presenter.correctAnswers = self.correctAnswers
             self.presenter.questionFactory = self.questionFactory
             self.presenter.showNextQuestionOrResults()
         }
