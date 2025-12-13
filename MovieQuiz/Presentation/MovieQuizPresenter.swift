@@ -7,10 +7,19 @@
 
 import UIKit
 
-final class MovieQuizPresenter {
+final class MovieQuizPresenter: QuestionFactoryDelegate {
     
     var currentQuestion: QuizQuestion?
     weak var viewController: MovieQuizViewController?
+    
+    init(viewController: MovieQuizViewController) {
+            self.viewController = viewController
+            
+            questionFactory = QuestionFactory(moviesLoader: MoviesLoader(), delegate: self)
+            questionFactory?.loadData()
+            viewController.showLoadingIndicator()
+        }
+    
     let questionsAmount: Int = 10
     private var currentQuestionIndex: Int = 0
     var correctAnswers = 0
@@ -30,6 +39,7 @@ final class MovieQuizPresenter {
        func restartGame() {
            currentQuestionIndex = 0
            correctAnswers = 0
+           questionFactory?.requestNextQuestion()
        }
        
        func switchToNextQuestion() {
@@ -54,7 +64,7 @@ final class MovieQuizPresenter {
            viewController?.showAnswerResult(isCorrect: givenAnswer == currentQuestion.correctAnswer)
        }
     
-    func didReceiveNextQuestion(question: QuizQuestion?) {
+    func didReceiveNextQuestion(_ question: QuizQuestion?) {
             guard let question = question else {
                 return
             }
@@ -89,4 +99,16 @@ final class MovieQuizPresenter {
             correctAnswers += 1
         }
     }
+    
+    // MARK: - QuestionFactoryDelegate
+       
+       func didLoadDataFromServer() {
+           viewController?.hideLoadingIndicator()
+           questionFactory?.requestNextQuestion()
+       }
+       
+       func didFailToLoadData(with error: Error) {
+           let message = error.localizedDescription
+           viewController?.showNetworkError(message: message)
+       }
 }

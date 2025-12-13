@@ -1,36 +1,33 @@
 import UIKit
 
-final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
+final class MovieQuizViewController: UIViewController {
     // MARK: - Lifecycle
  
+    private var presenter: MovieQuizPresenter!
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         imageView.layer.cornerRadius = 20
-        questionFactory = QuestionFactory(moviesLoader: MoviesLoader(), delegate: self)
+        
         statisticService = StatisticService()
         
-        showLoadingIndicator()
-        questionFactory?.loadData()
+     
+       
         
 
-        presenter.viewController = self
+        presenter = MovieQuizPresenter(viewController: self)
     }
-    // MARK: - QuestionFactoryDelegate
+  
     
-    func didReceiveNextQuestion(_ question: QuizQuestion?) {
-
-        presenter.didReceiveNextQuestion(question: question)
-           
-    }
     
-    private let presenter = MovieQuizPresenter()
+    
+    
     
     
     
    
-    private var questionFactory: QuestionFactoryProtocol?
+//    private var questionFactory: QuestionFactoryProtocol?
     private var currentQuestion: QuizQuestion?
     private var alertPresenter = AlertPresenter()
     private var statisticService: StatisticServiceProtocol = StatisticService()
@@ -46,30 +43,27 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     
     
     
-    private func prepareQuiz() {
-        questionFactory?.requestNextQuestion()
-    }
+
     
     private func setupLayout() {
         imageView.layer.cornerRadius = 20
     }
     
-    func didLoadDataFromServer() {
-        activityIndicator.isHidden = true
-        questionFactory?.requestNextQuestion()
-    }
-    
-    func didFailToLoadData(with error: Error) {
-        showNetworkError(message: error.localizedDescription)
-    }
+   
     
     
-    private func showLoadingIndicator() {
+    
+    
+     func showLoadingIndicator() {
         activityIndicator.isHidden = false
         activityIndicator.startAnimating()
     }
     
-    private func showNetworkError(message: String) {
+    func hideLoadingIndicator() {
+           activityIndicator.isHidden = true
+       }
+    
+     func showNetworkError(message: String) {
         activityIndicator.isHidden = true
         let model = AlertModel(title: "Ошибка",
                                message: message,
@@ -78,7 +72,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
             
                         self.presenter.restartGame()
           
-            self.questionFactory?.requestNextQuestion()
+            
         }
         
         alertPresenter.show(in: self, model: model)
@@ -94,18 +88,16 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         
         
         
-        //текст модели алерта
-        
         let model = AlertModel(
             title: result.title,
             message: message,
             buttonText: result.buttonText
         ) { [weak self] in
             guard let self = self else { return }
-//           6. меняем обнудение счетчика на функцию из презентера
+
             self.presenter.restartGame()
          
-            self.questionFactory?.requestNextQuestion()
+          
         }
         
         alertPresenter.show(in: self, model: model)
@@ -156,7 +148,6 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
             guard let self = self else { return }
             self.yesButton.isEnabled = true
             self.noButton.isEnabled = true
-            self.presenter.questionFactory = self.questionFactory
             self.presenter.showNextQuestionOrResults()
         }
     }
