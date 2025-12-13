@@ -22,20 +22,27 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         }
         
         currentQuestion = question
-        let viewModel = convert(model: question)
+//            3. после удаления convert присваиваем этот метод из поля презентера
+        let viewModel = presenter.convert(model: question)
         
         DispatchQueue.main.async { [weak self] in
             self?.show(quiz: viewModel)
         }
     }
+    //1.добавляем поле презентер
+    private let presenter = MovieQuizPresenter()
+    //
     
-    private let questionsAmount: Int = 10
+    
+   
     private var questionFactory: QuestionFactoryProtocol?
     private var currentQuestion: QuizQuestion?
     private var alertPresenter = AlertPresenter()
     private var statisticService: StatisticServiceProtocol = StatisticService()
+// 4. удаляем поля после написания методов  презентере 
     
-    private var currentQuestionIndex = 0
+    //    private let questionsAmount: Int = 10
+//    private var currentQuestionIndex = 0
     private var correctAnswers = 0
     
     @IBOutlet private var noButton: UIButton!
@@ -76,7 +83,8 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
                                message: message,
                                buttonText: "Попробовать еще раз") { [weak self] in
             guard let self = self else { return }
-            self.currentQuestionIndex = 0
+            //           7. меняем обнудение счетчика на функцию из презентера
+                        self.presenter.resetQuestionIndex()
             self.correctAnswers = 0
             self.questionFactory?.requestNextQuestion()
         }
@@ -101,8 +109,8 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
             buttonText: result.buttonText
         ) { [weak self] in
             guard let self = self else { return }
-            
-            self.currentQuestionIndex = 0
+//           6. меняем обнудение счетчика на функцию из презентера
+            self.presenter.resetQuestionIndex()
             self.correctAnswers = 0
             self.questionFactory?.requestNextQuestion()
         }
@@ -115,15 +123,15 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     
     
     
-    
-    private func convert(model: QuizQuestion) -> QuizStepViewModel {
-        let questionStep = QuizStepViewModel (
-            image: UIImage(data: model.image) ?? UIImage(),
-            question: model.text,
-            questionNumber: "\(currentQuestionIndex + 1)/\(questionsAmount)")
-        
-        return questionStep
-    }
+//    2. удаляем метод после переноса в презентер
+//    private func convert(model: QuizQuestion) -> QuizStepViewModel {
+//        let questionStep = QuizStepViewModel (
+//            image: UIImage(data: model.image) ?? UIImage(),
+//            question: model.text,
+//            questionNumber: "\(currentQuestionIndex + 1)/\(questionsAmount)")
+//        
+//        return questionStep
+//    }
     
     private func show(quiz step: QuizStepViewModel) {
         imageView.image = step.image
@@ -144,10 +152,11 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         let givenAnswer = true
         showAnswerResult(isCorrect: givenAnswer == currentQuestion.correctAnswer)
     }
-    
+//    5. добавляем презентер к переменным, которые перенесены в презентер 
     private func showNextQuestionOrResults() {
-        if currentQuestionIndex == questionsAmount - 1 {
-            statisticService.store(correct: correctAnswers, total: questionsAmount, date: Date())
+//        7. меняем сравнение на функцию из презентера
+        if presenter.isLastQuestion() {
+            statisticService.store(correct: correctAnswers, total: presenter.questionsAmount, date: Date())
             let text = "Ваш результат: \(correctAnswers)/10 \nКоличество сыгранных квизов: \(statisticService.gamesCount) \nРекорд: \(statisticService.bestGame.correct)/\(statisticService.bestGame.total) (\(statisticService.bestGame.date.dateTimeString)) \nСредняя точность: \(String(format: "%.2f", statisticService.totalAccuracy))%"
             let viewModel = QuizResultsViewModel(
                 title: "Этот раунд окончен!",
@@ -155,7 +164,8 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
                 buttonText: "Сыграть ещё раз")
             showAlert(quiz: viewModel)
         } else {
-            currentQuestionIndex += 1
+//            8. меняем увеличение счетчика на функцию из презентера 
+            presenter.switchToNextQuestion()
             questionFactory?.requestNextQuestion()
         }
     }
